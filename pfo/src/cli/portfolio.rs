@@ -87,6 +87,22 @@ pub enum PortfolioCommand {
     },
 
     #[command(
+        name = "sell-predictions",
+        visible_alias = "sell",
+        about = "Get how many units of each fund in a portfolio to sell to get the given cash"
+    )]
+    SellPredictions {
+        #[arg(value_name = "PORTFOLIO_ID", help = "Portfolio UUID")]
+        id: Uuid,
+
+        #[arg(short, long, help = "Cash to get from selling funds")]
+        cash: f32,
+
+        #[command(flatten)]
+        output: TableArgs<PortfolioFundPredictionColumn>,
+    },
+
+    #[command(
         name = "price-stats",
         visible_alias = "ps",
         about = "Get fund price stats for funds in given portfolio"
@@ -178,6 +194,12 @@ impl PortfolioCommand {
             PortfolioCommand::Predictions { id, budget, output } => {
                 PortfolioFundPrediction::print_table(
                     &client.get_portfolio_fund_predictions(id, budget).await?,
+                    output,
+                );
+            }
+            PortfolioCommand::SellPredictions { id, cash, output } => {
+                PortfolioFundPrediction::print_table(
+                    &client.get_portfolio_fund_sell_predictions(id, cash).await?,
                     output,
                 );
             }
