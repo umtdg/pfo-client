@@ -184,6 +184,28 @@ impl PfoClient {
         .context("Error when decoding/parsing list of portfolio fund predictions from response")
     }
 
+    pub async fn get_portfolio_fund_sell_predictions(
+        &self,
+        id: Uuid,
+        cash: f32,
+    ) -> Result<Vec<PortfolioFundPrediction>> {
+        let query: Query = vec![("cash", cash.to_string())].into();
+
+        self.send(
+            Method::GET,
+            format!("/p/{}/f/predictions/sell", id),
+            Some(query),
+            none_serialize(),
+            true,
+        )
+        .await?
+        .json()
+        .await
+        .context(
+            "Error when decoding/parsing list of portfolio fund sell predictions from response",
+        )
+    }
+
     pub async fn update_portfolio(&self, id: Uuid, update: PortfolioUpdate) -> Result<()> {
         self.send(Method::PUT, format!("/p/{}", id), None, Some(update), false)
             .await?;
